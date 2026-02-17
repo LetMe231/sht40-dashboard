@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Real-time SHT40 BLE temperature &amp; humidity dashboard" />
+    <meta name="theme-color" content="#212529" />
+    <title>{{ title if title else "SHT40 Dashboard" }}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="{{ url_for('static', filename='css/style.css') }}?v={{ config.APP_VERSION }}" rel="stylesheet" />
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js" defer></script>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg bg-body-tertiary border-bottom" aria-label="Main navigation">
+      <div class="container-fluid px-3">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+          <i class="bi bi-thermometer-half" aria-hidden="true"></i>
+          <span>SHT40 Dashboard</span>
+          <small class="text-secondary ms-1 d-none d-md-inline" style="font-size:.65rem">v{{ config.APP_VERSION }}</small>
+        </a>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <span id="badgeStatus" class="badge text-bg-secondary" role="status" aria-live="polite">starting</span>
+
+          <button id="btnReconnect" class="btn btn-sm btn-outline-warning d-none"
+                  title="Force BLE reconnect">
+            <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Reconnect
+          </button>
+
+          <button id="btnLogging" class="btn btn-sm btn-outline-light" aria-label="Toggle logging">
+            <i class="bi bi-database" aria-hidden="true"></i> Logging: ON
+          </button>
+
+          <a class="btn btn-sm btn-outline-light" href="/export.csv" aria-label="Download samples CSV">
+            <i class="bi bi-download" aria-hidden="true"></i> Samples CSV
+          </a>
+
+          <a class="btn btn-sm btn-outline-light" href="/export_events.csv" aria-label="Download events CSV">
+            <i class="bi bi-download" aria-hidden="true"></i> Events CSV
+          </a>
+        </div>
+      </div>
+    </nav>
+
+    <main id="appMain" class="container-fluid py-3 app-shell" role="main">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Toast notification stack -->
+    <div id="toastContainer" class="toast-container position-fixed bottom-0 end-0 p-3" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/charts.js') }}?v={{ config.APP_VERSION }}" defer></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}?v={{ config.APP_VERSION }}" defer></script>
+  </body>
+</html>

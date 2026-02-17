@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+{% block content %}
+
+<ul class="nav nav-tabs mb-3" role="tablist" aria-label="Dashboard sections">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="tab-dash" data-bs-toggle="tab" data-bs-target="#pane-dash"
+            type="button" role="tab" aria-controls="pane-dash" aria-selected="true">
+      <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i> Dashboard
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="tab-diag" data-bs-toggle="tab" data-bs-target="#pane-diag"
+            type="button" role="tab" aria-controls="pane-diag" aria-selected="false">
+      <i class="bi bi-wrench-adjustable me-1" aria-hidden="true"></i> Diagnostics
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="tab-details" data-bs-toggle="tab" data-bs-target="#pane-details"
+            type="button" role="tab" aria-controls="pane-details" aria-selected="false">
+      <i class="bi bi-info-circle me-1" aria-hidden="true"></i> Details
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="tab-semantics" data-bs-toggle="tab" data-bs-target="#pane-semantics"
+            type="button" role="tab" aria-controls="pane-semantics" aria-selected="false">
+      <i class="bi bi-graph-up-arrow me-1" aria-hidden="true"></i> Data semantics
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content h-100">
+  <!-- ================ DASHBOARD TAB ================ -->
+  <div class="tab-pane fade show active dash-root" id="pane-dash" role="tabpanel" aria-labelledby="tab-dash">
+
+    <!-- TOP METRICS ROW -->
+    <div class="row g-3 dash-top mb-3">
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between">
+              <h5 class="card-title mb-0">Temperature</h5>
+              <i class="bi bi-thermometer-sun fs-4 text-info" aria-hidden="true"></i>
+            </div>
+            <div class="display-5 fw-semibold mt-2" aria-live="polite">
+              <span id="tempValue">--</span><span class="fs-4 text-secondary"> °C</span>
+            </div>
+            <div class="text-secondary small mt-2">
+              Last update: <span id="lastUpdate">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between">
+              <h5 class="card-title mb-0">Humidity</h5>
+              <i class="bi bi-droplet-half fs-4 text-primary" aria-hidden="true"></i>
+            </div>
+            <div class="display-5 fw-semibold mt-2" aria-live="polite">
+              <span id="rhValue">--</span><span class="fs-4 text-secondary"> %RH</span>
+            </div>
+            <div class="text-secondary small mt-2">
+              Mode: <span id="modeValue">--</span> &bull; WS: <span id="wsState">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between">
+              <h5 class="card-title mb-0">Battery</h5>
+              <i class="bi bi-battery-half fs-4 text-success" aria-hidden="true"></i>
+            </div>
+            <div class="display-6 fw-semibold mt-2" aria-live="polite">
+              <span id="batValue">--</span><span class="fs-5 text-secondary"> %</span>
+            </div>
+            <div class="progress mt-3" role="progressbar" aria-label="Battery level" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+              <div id="batBar" class="progress-bar" style="width: 0%"></div>
+            </div>
+            <div class="text-secondary small mt-2">
+              <span id="dbInfo">DB: --</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHART + EVENTS ROW -->
+    <div class="row g-3 mt-3 dash-bottom flex-grow-1 align-items-stretch">
+      <div class="col-12 col-lg-8 d-flex flex-column h-100">
+        <div class="card shadow-sm flex-grow-1 h-100">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+              <h5 class="mb-0">Live chart</h5>
+              <div class="btn-group btn-group-sm" role="group" aria-label="Time range">
+                <button id="btnRange2" class="btn btn-outline-light">2 min</button>
+                <button id="btnRange10" class="btn btn-outline-light active" aria-pressed="true">10 min</button>
+                <button id="btnRange30" class="btn btn-outline-light">30 min</button>
+                <button id="btnRange1h" class="btn btn-outline-light">1 h</button>
+                <button id="btnRange2h" class="btn btn-outline-light">2 h</button>
+                <button id="btnRange6h" class="btn btn-outline-light">6 h</button>
+                <button id="btnRange24h" class="btn btn-outline-light">24 h</button>
+              </div>
+            </div>
+            <div class="chart-flex" id="chartFlex">
+              <canvas id="chart" aria-label="Temperature and humidity chart" role="img"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4 d-flex flex-column h-100">
+        <div class="card shadow-sm flex-grow-1 h-100">
+          <div class="card-body d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between">
+              <h6 class="mb-1">Recent events</h6>
+              <div class="d-flex align-items-center gap-2">
+                <button id="btnMark" class="btn btn-sm btn-outline-light" aria-label="Add event marker">
+                  <i class="bi bi-flag" aria-hidden="true"></i> Mark event
+                </button>
+                <button id="btnDeleteEvent" class="btn btn-sm btn-outline-danger" aria-label="Delete latest event">
+                  <i class="bi bi-trash" aria-hidden="true"></i> Delete event
+                </button>
+              </div>
+            </div>
+            <div id="eventsList" class="events-list flex-grow-1 small text-secondary" role="log" aria-label="Event log">None</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================ DIAGNOSTICS TAB ================ -->
+  <div class="tab-pane fade" id="pane-diag" role="tabpanel" aria-labelledby="tab-diag">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between">
+          <h5 class="mb-0">Diagnostics</h5>
+          <small class="text-secondary">Updates every 5 s</small>
+        </div>
+        <pre id="diagBox" class="diag-box mt-3" aria-label="Diagnostics JSON">Loading…</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================ DETAILS TAB ================ -->
+  <div class="tab-pane fade" id="pane-details" role="tabpanel" aria-labelledby="tab-details">
+    <div class="row g-3">
+      <div class="col-12 col-xl-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h5 class="mb-3"><i class="bi bi-cpu me-1 text-info" aria-hidden="true"></i>Live sensor info</h5>
+            <dl class="detail-list mb-0">
+              <dt>Status</dt>        <dd id="detailsStatus">--</dd>
+              <dt>Last sample</dt>   <dd id="detailsLastSample">--</dd>
+              <dt>Temperature</dt>   <dd id="detailsTemp">--</dd>
+              <dt>Humidity</dt>      <dd id="detailsRh">--</dd>
+              <dt>Battery</dt>       <dd id="detailsBattery">--</dd>
+              <dt>Mode</dt>          <dd id="detailsMode">--</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h5 class="mb-3"><i class="bi bi-bar-chart me-1 text-warning" aria-hidden="true"></i>Window stats</h5>
+            <dl class="detail-list mb-0">
+              <dt>Current range</dt>      <dd id="detailsRange">--</dd>
+              <dt>Points in chart</dt>    <dd id="detailsPoints">--</dd>
+              <dt>Visible time span</dt>  <dd id="detailsSpan">--</dd>
+              <dt>Temp min / avg / max</dt>  <dd id="detailsTempStats">--</dd>
+              <dt>RH min / avg / max</dt>    <dd id="detailsRhStats">--</dd>
+              <dt>Events in list</dt>     <dd id="detailsEvents">--</dd>
+              <dt>Disconnect periods</dt> <dd id="detailsDisconnects">--</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-xl-4">
+        <div class="card shadow-sm h-100">
+          <div class="card-body">
+            <h5 class="mb-3"><i class="bi bi-bluetooth me-1 text-primary" aria-hidden="true"></i>Connection info</h5>
+            <dl class="detail-list mb-0">
+              <dt>BLE address</dt>            <dd id="detailsAddress">--</dd>
+              <dt>WebSocket</dt>              <dd id="detailsWs">--</dd>
+              <dt>Logging</dt>                <dd id="detailsLogging">--</dd>
+              <dt>Connect attempts / ok</dt>  <dd id="detailsConnectRatio">--</dd>
+              <dt>Reconnect count</dt>        <dd id="detailsReconnects">--</dd>
+              <dt>Last connect time</dt>      <dd id="detailsConnectMs">--</dd>
+              <dt>Last disconnect reason</dt> <dd id="detailsDisconnectReason">--</dd>
+              <dt>Last read error</dt>        <dd id="detailsReadError">--</dd>
+              <dt>Database path</dt>          <dd id="detailsDbPath">--</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================ DATA SEMANTICS TAB ================ -->
+  <div class="tab-pane fade" id="pane-semantics" role="tabpanel" aria-labelledby="tab-semantics">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="mb-3"><i class="bi bi-moisture me-1 text-info" aria-hidden="true"></i>Data semantics</h5>
+        <div class="row g-3">
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Comfort class <span class="sem-info" data-tip="Rates how comfortable the air feels based on current temperature and humidity.">i</span></div>
+            <span id="semComfort" class="badge text-bg-secondary">--</span>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Dew point <span class="sem-info" data-tip="The temperature at which moisture starts to condense from the air.">i</span></div>
+            <div id="semDewPoint">--</div>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Absolute humidity <span class="sem-info" data-tip="The actual mass of water vapor per cubic meter of air (g/m³).">i</span></div>
+            <div id="semAbsHumidity">--</div>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">VPD <span class="sem-info" data-tip="Vapor Pressure Deficit — difference between saturated and actual vapor pressure (kPa). Higher VPD means drier air.">i</span></div>
+            <div id="semVpd">--</div>
+          </div>
+
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Temp trend (5 min) <span class="sem-info" data-tip="Direction and rate of temperature change over the last 5 minutes.">i</span></div>
+            <div id="semTempTrend">--</div>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Humidity trend (5 min) <span class="sem-info" data-tip="Direction and rate of humidity change over the last 5 minutes.">i</span></div>
+            <div id="semRhTrend">--</div>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Temp stability (&sigma;) <span class="sem-info" data-tip="Standard deviation of recent temperature readings. Lower values indicate a more stable environment.">i</span></div>
+            <div id="semTempSigma">--</div>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Humidity stability (&sigma;) <span class="sem-info" data-tip="Standard deviation of recent humidity readings. Lower values indicate a more stable environment.">i</span></div>
+            <div id="semRhSigma">--</div>
+          </div>
+
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Wet-bulb temperature <span class="sem-info" data-tip="The lowest temperature air can reach through evaporative cooling. Used in HVAC and heat-stress assessment.">i</span></div>
+            <div id="semWetBulb">--</div>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Humidex <span class="sem-info" data-tip="Canadian index that combines heat and humidity into a single feels-like value.">i</span></div>
+            <div id="semHumidex">--</div>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Heat index <span class="sem-info" data-tip="US feels-like temperature factoring in humidity. Only meaningful above about 27 degrees C.">i</span></div>
+            <div id="semHeatIndex">--</div>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Dew spread <span class="sem-info" data-tip="Gap between current temperature and dew point. A smaller spread means the air is closer to condensation.">i</span></div>
+            <div id="semDewSpread">--</div>
+          </div>
+
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Condensation risk <span class="sem-info" data-tip="Risk of water droplets forming on surfaces, derived from the dew spread.">i</span></div>
+            <span id="semCondRisk" class="badge text-bg-secondary">--</span>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Mold risk (RH) <span class="sem-info" data-tip="Likelihood of mold growth based on sustained high relative humidity (above 70 percent RH).">i</span></div>
+            <span id="semMoldRisk" class="badge text-bg-secondary">--</span>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Temp avg (15 min) <span class="sem-info" data-tip="Rolling 15-minute average temperature, smoothing out short-term fluctuations.">i</span></div>
+            <div id="semTempAvg15">--</div>
+          </div>
+          <div class="col-12 col-md-6 col-xl-3">
+            <div class="small text-secondary">Humidity avg (15 min) <span class="sem-info" data-tip="Rolling 15-minute average humidity, smoothing out short-term fluctuations.">i</span></div>
+            <div id="semRhAvg15">--</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

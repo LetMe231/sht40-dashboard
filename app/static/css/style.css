@@ -1,0 +1,329 @@
+/* ================================================================== */
+/* SHT40 Dashboard — Custom Styles v2.0                               */
+/* ================================================================== */
+
+/* ---------- CSS Custom Properties (Design Tokens) ----------------- */
+
+:root {
+  /* Surface & border */
+  --surface-border: rgba(255, 255, 255, 0.08);
+  --surface-bg:     rgba(255, 255, 255, 0.03);
+  --surface-radius: 10px;
+
+  /* Spacing scale */
+  --gap-sm: 0.5rem;
+  --gap-md: 1rem;
+  --gap-lg: 1.5rem;
+
+  /* Navbar height (Bootstrap default) */
+  --navbar-h: 56px;
+
+  /* Chart */
+  --chart-min-h: 260px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+}
+
+/* ---------- Global full-height layout ----------------------------- */
+
+/* Prevent text-selection cursor on non-interactive elements */
+body {
+  cursor: default;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  user-select: none;
+}
+
+/* Re-enable selection for elements where it makes sense */
+input, textarea, pre, code, .user-select-all {
+  -webkit-user-select: text;
+  -moz-user-select: text;
+  user-select: text;
+  cursor: auto;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  cursor: default;
+}
+
+/* Main shell below navbar */
+.app-shell {
+  height: calc(100vh - var(--navbar-h));
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Bootstrap tabs — explicit flex sizing for full-height panes */
+.tab-content {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.tab-pane {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ---------- Common surface styles --------------------------------- */
+
+.card {
+  border: 1px solid var(--surface-border);
+  transition: box-shadow var(--transition-normal);
+  cursor: default;
+}
+
+.card:hover {
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.04);
+}
+
+canvas {
+  max-width: 100%;
+}
+
+/* Prevent text-select cursor across interactive areas */
+.tab-content,
+.card-body,
+.dash-root,
+.nav-tabs {
+  cursor: default;
+}
+
+/* ---------- Dashboard vertical composition ------------------------ */
+
+.dash-root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+  min-height: 0;
+}
+
+.dash-top {
+  flex: 0 0 auto;
+}
+
+.dash-bottom {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-content: stretch;
+  margin-top: var(--gap-md);
+}
+
+/* Stretch cards in bottom dashboard row */
+.dash-bottom .card {
+  height: 100%;
+}
+
+.dash-bottom .card-body {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* ---------- Chart area -------------------------------------------- */
+
+.chart-flex {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+
+.chart-flex canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+/* ---------- Scrollable containers --------------------------------- */
+
+.diag-box {
+  background: var(--surface-bg);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--surface-radius);
+  padding: var(--gap-sm) var(--gap-md);
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.events-list {
+  overflow: auto;
+  min-height: 0;
+}
+
+.events-item {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--surface-border);
+  transition: background var(--transition-fast);
+}
+
+.events-item:hover {
+  background: var(--surface-bg);
+}
+
+.events-item:last-child {
+  border-bottom: 0;
+}
+
+/* ---------- Detail lists (semantic <dl>) ------------------------- */
+
+.detail-list {
+  display: grid;
+  grid-template-columns: minmax(140px, auto) 1fr;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+.detail-list dt {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detail-list dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+/* ---------- Risk / semantic badges -------------------------------- */
+
+.badge {
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+/* ---------- Navbar extras ---------------------------------------- */
+
+.navbar .badge {
+  font-size: 0.72rem;
+  vertical-align: middle;
+}
+
+#btnReconnect {
+  transition: opacity var(--transition-normal);
+}
+
+/* ---------- Semantic info icons (pure CSS tooltips) --------------- */
+
+.sem-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  font-style: italic;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: #fff;
+  background: rgba(100, 150, 255, 0.6);
+  border-radius: 50%;
+  cursor: help;
+  margin-left: 4px;
+  vertical-align: middle;
+  position: relative;
+  user-select: none;
+  transition: background var(--transition-fast);
+  line-height: 1;
+}
+
+.sem-info:hover {
+  background: rgba(100, 150, 255, 0.9);
+}
+
+/* CSS-only tooltip bubble */
+.sem-info::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a1d21;
+  color: #dee2e6;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  white-space: normal;
+  width: max-content;
+  max-width: 260px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 150ms ease, visibility 150ms ease;
+  z-index: 9999;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Small arrow */
+.sem-info::before {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: #1a1d21;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 150ms ease, visibility 150ms ease;
+  z-index: 9999;
+}
+
+.sem-info:hover::after,
+.sem-info:hover::before {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------- Toast overrides --------------------------------------- */
+
+#toastContainer .toast {
+  min-width: 220px;
+}
+
+/* ---------- Utility animation ------------------------------------- */
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.5); }
+  50%      { box-shadow: 0 0 8px 2px rgba(25, 135, 84, 0.3); }
+}
+
+.badge.text-bg-success {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* ---------- Responsive tweaks ------------------------------------- */
+
+@media (max-width: 768px) {
+  .detail-list {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-list dt {
+    margin-top: 0.5rem;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .detail-list dd {
+    font-size: 0.95rem;
+  }
+}
